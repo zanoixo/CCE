@@ -16,11 +16,9 @@ CUTECHESS   = "cutechess-cli"
 
 TIME_CONTROL    = "st=1"  # fixed 5 seconds per move
 GAMES_PER_MATCH = 100       # games per Elo level (more = more accurate)
-CONCURRENCY     = 10        # parallel games
+CONCURRENCY     = 5        # parallel games
 
-SF_LOW          = 1000     # lowest Stockfish Elo to test
-SF_HIGH         = 3000     # highest Stockfish Elo to test
-CONVERGE_RANGE  = 50       # stop when range is smaller than this
+ELO_SPAN = [2300]
 WIN_THRESHOLD   = 0.55     # score above this → CCE is stronger
 LOSS_THRESHOLD  = 0.45     # score below this → CCE is weaker
 # ─────────────────────────────────────────────────────────────────────────────
@@ -263,7 +261,7 @@ def main():
 
     history  = []
 
-    for elo in [2000, 2100, 2200, 2300, 2400, 2500]:
+    for elo in ELO_SPAN:
 
         log(bold(f"── Iteration {elo} ──────────────────────────────────"))
         info(f"Playing {GAMES_PER_MATCH} games, please wait...")

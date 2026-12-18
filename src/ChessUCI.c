@@ -13,10 +13,11 @@
 #include "MoveGenerator.h"
 #include "MoveGrader.h"
 #include "Eval.h"
+#include "GameLogger.h"
 
 #define MAX_LINE 2048
 
-void userMove(char* from, char* to, char promotion, ChessBoard* chessBoard, AttackTables* attackTables, TranspositionTableHashes* hashes)
+uint16_t userMove(char* from, char* to, char promotion, ChessBoard* chessBoard, AttackTables* attackTables, TranspositionTableHashes* hashes)
 {
     uint8_t promotionPiece = 0;
 
@@ -100,6 +101,8 @@ void userMove(char* from, char* to, char promotion, ChessBoard* chessBoard, Atta
     }
 
     makeMove(chessBoard, playedMove, hashes);
+
+    return playedMove;
 }
 
 void bestMove(char* moveStr, ChessBoard *ChessBoard, AttackTables *attackTables, TranspositionTableHashes* hashes, TranspositionTable* transpositionTable, uint64_t timePerMove)
@@ -169,7 +172,10 @@ void applyUCIMoves(char *moves, ChessBoard *chessBoard, AttackTables *attackTabl
     for (int i = 0; i < count; i++)
     {
         incrementAge();
-        userMove(from[i], to[i], promotion[i], chessBoard, attackTables, hashes);
+        uint16_t move = userMove(from[i], to[i], promotion[i], chessBoard, attackTables, hashes);
+
+        if (i == count - 1)
+            addMoveToLog(move, 0, -1);
     }
 }
 
@@ -211,6 +217,7 @@ void uci_loop()
         {
             clearHistoryHeuristic();
             clearTranspositionTable(transpositionTable);
+            initGameLog();
         }
 
         else if (strncmp(line, "position startpos", 17) == 0) 
