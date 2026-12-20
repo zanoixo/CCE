@@ -3,6 +3,10 @@
 #include <stdint.h>
 #include "Utils.h"
 
+typedef struct ChessBoard ChessBoard;
+typedef struct AttackTables AttackTables;
+
+
 #define EMPTY_PROMOTION_FLAG 0
 #define EMPTY_ENPASSANT_FLAG 0
 
@@ -95,46 +99,5 @@ static inline uint16_t constructMove(uint64_t from, uint64_t to, uint16_t promot
     return move; 
 }
 
-static inline void moveToText(char* moveStr, uint16_t move)
-{
-    int fromSq = getFromSq(move);
-    int toSq   = getToSq(move);
-
-    moveStr[0] = 'a' + (fromSq % 8);
-    moveStr[1] = '1' + (fromSq / 8);
-
-    moveStr[2] = 'a' + (toSq % 8);
-    moveStr[3] = '1' + (toSq / 8);
-
-    if (getPromotionPiece(move))
-    {
-        switch (getPromotionPiece(move))
-        {
-            case queenPromotion:
-                moveStr[4] = 'q';
-                break;
-
-            case rookPromotion:
-                moveStr[4] = 'r';
-                break;
-
-            case bishopPromotion:
-                moveStr[4] = 'b';
-                break;
-
-            case knightPromotion:
-                moveStr[4] = 'n';
-                break;
-
-            default:
-                moveStr[4] = 'q';
-                break;
-        }
-
-        moveStr[5] = '\0';
-    }
-    else
-    {
-        moveStr[4] = '\0';
-    }
-}
+void moveToText(char* moveStr, uint16_t move);
+uint16_t textToMove(char* moveTxt, ChessBoard* chessBoard, AttackTables* attackTables);

@@ -17,88 +17,9 @@
 
 #define MAX_LINE 2048
 
-uint16_t userMove(char* from, char* to, char promotion, ChessBoard* chessBoard, AttackTables* attackTables, TranspositionTableHashes* hashes)
+uint16_t userMove(char* moveTxt, ChessBoard* chessBoard, AttackTables* attackTables, TranspositionTableHashes* hashes)
 {
-    uint8_t promotionPiece = 0;
-
-    uint8_t fromFile = from[0] - 'a';
-    uint8_t fromRank = from[1] - '1';
-
-    uint8_t toFile = to[0] - 'a';
-    uint8_t toRank = to[1] - '1';
-
-    uint8_t fromSq = fromRank * 8 + fromFile;
-    uint8_t toSq = toRank * 8 + toFile;
-
-    uint64_t fromBitboard = 1ULL << fromSq;
-    uint64_t toBitboard = 1ULL << toSq;
-
-    uint8_t piece = chessBoard->pieceLookup[fromSq];
-
-    switch (promotion)
-    {
-        case 'q':
-            promotionPiece |= queenPromotion;
-            break;
-        case 'r':
-            promotionPiece |= rookPromotion;
-            break;
-        case 'n':
-            promotionPiece |= knightPromotion;
-            break;
-        case 'b':
-            promotionPiece |= bishopPromotion;
-            break;
-        default:
-            break;
-    }
-
-    MoveList moveList;
-    uint16_t moves[MAX_MOVE_COUNT];
-    moveList.moves = moves;
-    moveList.nextIndex = 0;
-
-    uint16_t playedMove = 0;
-
-    switch (piece)
-    {
-        case whitePawn:
-        case blackPawn:
-            generatePawnMoves(chessBoard, attackTables, &moveList);
-            break;
-        case whiteKnight:
-        case blackKnight:
-            generateKnightMoves(chessBoard, attackTables, &moveList);
-            break;
-        case whiteBishop:
-        case blackBishop:
-            generateBishopMoves(chessBoard, attackTables, &moveList);
-            break;
-        case whiteRook:
-        case blackRook:
-            generateRookMoves(chessBoard, attackTables, &moveList);
-            break;
-        case whiteQueen:
-        case blackQueen:
-            generateQueenMoves(chessBoard, attackTables, &moveList);
-            break;
-        case whiteKing:
-        case blackKing:
-        {
-            generateKingMoves(chessBoard, attackTables, &moveList);
-            generateCastleMoves(chessBoard, attackTables, &moveList);
-            break;
-        }
-    }
-
-    for (int i = 0; i < moveList.nextIndex; i++)
-    {
-        if (fromBitboard == getFromBitboard(moveList.moves[i]) && toBitboard == getToBitboard(moveList.moves[i]) && promotionPiece == getPromotionPiece(moveList.moves[i]))
-        {
-            playedMove = moveList.moves[i];
-            break;
-        }   
-    }
+    uint16_t playedMove = textToMove(moveTxt, chessBoard, attackTables);
 
     makeMove(chessBoard, playedMove, hashes);
 
@@ -140,9 +61,7 @@ void applyUCIMoves(char *moves, ChessBoard *chessBoard, AttackTables *attackTabl
 {
     char *token = strtok(moves, " ");
 
-    char from[1024][3];
-    char to[1024][3];
-    char promotion[1024];
+    char moveTxt[1024][6];
 
     int count = 0;
 
@@ -150,18 +69,17 @@ void applyUCIMoves(char *moves, ChessBoard *chessBoard, AttackTables *attackTabl
     {
         if (strlen(token) >= 4)
         {
-            from[count][0] = token[0];
-            from[count][1] = token[1];
-            from[count][2] = '\0';
-
-            to[count][0] = token[2];
-            to[count][1] = token[3];
-            to[count][2] = '\0';
-
-            promotion[count] = 0;
+            moveTxt[count][0] = token[0];
+            moveTxt[count][1] = token[1];
+            moveTxt[count][2] = token[2];
+            moveTxt[count][3] = token[3];
 
             if (strlen(token) == 5)
-                promotion[count] = token[4];
+                moveTxt[count][4] = token[4];
+            else
+                moveTxt[count][4] = '0';
+
+            moveTxt[count][5] = '\0';
 
             count++;
         }
@@ -172,7 +90,7 @@ void applyUCIMoves(char *moves, ChessBoard *chessBoard, AttackTables *attackTabl
     for (int i = 0; i < count; i++)
     {
         incrementAge();
-        uint16_t move = userMove(from[i], to[i], promotion[i], chessBoard, attackTables, hashes);
+        uint16_t move = userMove(moveTxt[i], chessBoard, attackTables, hashes);
 
         if (i == count - 1)
             addMoveToLog(move, 0, -1);
@@ -243,6 +161,11 @@ void uci_loop()
             bestMove(moveStr, chessBoard, attackTables, hashes, transpositionTable, timePerMove);
             printf("bestmove %s\n", moveStr);
             fflush(stdout); 
+        }
+        else if (strncmp(line, "load log", 8) == 0)
+        {
+            char* filename = line + 9;
+            loadGameFromlog(filename, chessBoard, attackTables, hashes, transpositionTable);
         }
 
         else if (strcmp(line, "quit") == 0)

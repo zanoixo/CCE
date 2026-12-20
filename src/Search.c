@@ -30,6 +30,7 @@ int transpositionCutoffs;
 int timeCheckCounter = 1;
 int timeLimitReached = 0;
 int isNullMove = 0;
+int maxNodesSearched = -1;
 uint64_t pvsChecks = 0;
 uint64_t pvsResearches = 0;
 
@@ -93,6 +94,11 @@ MoveScore qsearch(ChessBoard *chessBoard, AttackTables *attackTables, Transposit
     MoveScore bestMove;
     bestMove.eval = MIN_EVAL;
     bestMove.move = 0;
+
+    if (nodesSearched >= maxNodesSearched)
+    {
+        return bestMove;
+    }
     
     nodesSearched++;
 
@@ -284,6 +290,11 @@ MoveScore negamax(ChessBoard *chessBoard, AttackTables *attackTables, Transposit
     MoveScore bestMove;
     bestMove.eval = MIN_EVAL;
     bestMove.move = 0;
+
+    if (nodesSearched >= maxNodesSearched)
+    {
+        return bestMove;
+    }
 
     nodesSearched++;
     
@@ -558,6 +569,8 @@ MoveScore evaluate(ChessBoard *chessBoard, AttackTables *attackTables, Transposi
     qSearchDepthReached = 1;
 
     nodesSearched = 0;
+    maxNodesSearched = getMaxNodes();
+
     while (!timeLimitReached)
     {
         /*
@@ -571,6 +584,11 @@ MoveScore evaluate(ChessBoard *chessBoard, AttackTables *attackTables, Transposi
         
         //printf("Nodes: %d, Transposition searches: %d, hits: %d, Cutoffs: %d\n", nodesSearched, transpositionSearches, transpositionHits, transpositionCutoffs);
 
+        if (nodesSearched >= maxNodesSearched)
+        {
+            break;
+        }
+        
         if (!timeLimitReached || currentDepth == 1)
         {
             currentBestMove = depthBestMove;
@@ -589,8 +607,9 @@ MoveScore evaluate(ChessBoard *chessBoard, AttackTables *attackTables, Transposi
     printf("PVS checks: %llu, PVS reserches: %llu\n", (long long unsigned)pvsChecks, (long long unsigned)pvsResearches);
     printf("TT moves searched: %llu, TT moves found: %llu\n", (long long unsigned)getTTMovesSearched(), (long long unsigned)getTTMovesFound());
 
-    addMoveToLog(currentBestMove.move, currentBestMove.eval, nodesSearched);
-
+    if (isLoggingEnables())
+        addMoveToLog(currentBestMove.move, currentBestMove.eval, nodesSearched);
+    
     if (getPreviusEval() > MATED_TRESHOLD && currentBestMove.eval < MATED_TRESHOLD)
         writeLog();
     
