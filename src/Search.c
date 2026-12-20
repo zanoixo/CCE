@@ -95,7 +95,7 @@ MoveScore qsearch(ChessBoard *chessBoard, AttackTables *attackTables, Transposit
     bestMove.eval = MIN_EVAL;
     bestMove.move = 0;
 
-    if (nodesSearched >= maxNodesSearched)
+    if (nodesSearched == maxNodesSearched)
     {
         return bestMove;
     }
@@ -291,7 +291,7 @@ MoveScore negamax(ChessBoard *chessBoard, AttackTables *attackTables, Transposit
     bestMove.eval = MIN_EVAL;
     bestMove.move = 0;
 
-    if (nodesSearched >= maxNodesSearched)
+    if (nodesSearched == maxNodesSearched)
     {
         return bestMove;
     }
@@ -584,7 +584,7 @@ MoveScore evaluate(ChessBoard *chessBoard, AttackTables *attackTables, Transposi
         
         //printf("Nodes: %d, Transposition searches: %d, hits: %d, Cutoffs: %d\n", nodesSearched, transpositionSearches, transpositionHits, transpositionCutoffs);
 
-        if (nodesSearched >= maxNodesSearched)
+        if (nodesSearched == maxNodesSearched)
         {
             break;
         }
