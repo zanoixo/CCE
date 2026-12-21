@@ -1,6 +1,6 @@
 #pragma once
 
-#define KILLER_MOVE_DEPTH 256
+#define KILLER_MOVE_DEPTH 1024
 
 void initKillerMoves(int currentDepth);
 void setKillerMove(uint16_t killerMove, int depth);

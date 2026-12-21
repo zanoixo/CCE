@@ -276,7 +276,7 @@ MoveScore qsearch(ChessBoard *chessBoard, AttackTables *attackTables, Transposit
     MoveScore transpositionMove = bestMove;
     transpositionMove.eval = getScoreForTransposition(transpositionMove.eval, mateDistance);
 
-    if (!timeLimitReached)
+    if (!timeLimitReached && maxNodesSearched != nodesSearched)
     {
         setTransposition(chessBoard, transpositionTable, QSEARCH, &transpositionMove, originalAlpha, originalBeta);
     }
@@ -538,7 +538,7 @@ MoveScore negamax(ChessBoard *chessBoard, AttackTables *attackTables, Transposit
     MoveScore transpositionMove = bestMove;
     transpositionMove.eval = getScoreForTransposition(transpositionMove.eval, mateDistance);
     
-    if (!timeLimitReached)
+    if (!timeLimitReached && maxNodesSearched != nodesSearched)
     {
         setTransposition(chessBoard, transpositionTable, currentDepth - depthSearched, &transpositionMove, originalAlpha, originalBeta);
     }
