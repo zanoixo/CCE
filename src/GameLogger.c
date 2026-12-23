@@ -56,7 +56,7 @@ void writeLog()
         char moveTxt[6];
         moveToText(moveTxt, gameLog.moves[moveInd]);
 
-        fprintf(file, "%s %d ", moveTxt, gameLog.nodesSearched[moveInd]);
+        fprintf(file, "%s %d %d ", moveTxt, gameLog.nodesSearched[moveInd], gameLog.eval[moveInd]);
     }
 
     fclose(file);
@@ -73,8 +73,9 @@ void readLog(char* filename, ChessBoard* chessBoard, AttackTables* attackTables,
 
     char moveTxt[6];
     int nodesSearched;
+    int eval;
 
-    while (fscanf(file, "%5s %d", moveTxt, &nodesSearched) == 2)
+    while (fscanf(file, "%5s %d %d", moveTxt, &nodesSearched, &eval) == 3)
     {
         int moveInd = gameLog.nextMoveIndex;
 
@@ -82,6 +83,7 @@ void readLog(char* filename, ChessBoard* chessBoard, AttackTables* attackTables,
 
         gameLog.moves[moveInd] = move;
         gameLog.nodesSearched[moveInd] = nodesSearched;
+        gameLog.eval[moveInd] = eval;
 
         gameLog.nextMoveIndex++;
 
