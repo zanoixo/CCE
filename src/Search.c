@@ -608,11 +608,15 @@ MoveScore evaluate(ChessBoard *chessBoard, AttackTables *attackTables, Transposi
     printf("TT moves searched: %llu, TT moves found: %llu\n", (long long unsigned)getTTMovesSearched(), (long long unsigned)getTTMovesFound());
 
     if (isLoggingEnables())
+    {
         addMoveToLog(currentBestMove.move, currentBestMove.eval, nodesSearched);
-    
-    if (getPreviusEval() > MATED_TRESHOLD && currentBestMove.eval < MATED_TRESHOLD)
-        writeLog();
-    
+        if (getPreviusEval() > MATED_TRESHOLD && currentBestMove.eval < MATED_TRESHOLD)
+        {
+            writeLog();
+            exit(1);
+        }
+            
+    }
 
     return currentBestMove;
 }
